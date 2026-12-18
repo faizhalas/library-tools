@@ -18,38 +18,12 @@ import numpy as np
 import plotly.express as px
 import json
 from tools import sourceformat as sf
+from tools import ui
 
-#===config===
-st.set_page_config(
-    page_title="Coconut",
-    page_icon="🥥",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
 
-hide_streamlit_style = """
-            <style>
-            #MainMenu 
-            {visibility: hidden;}
-            footer {visibility: hidden;}
-            [data-testid="collapsedControl"] {display: none}
-            </style>
-            """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+ui.tool_header("sentiment")
 
-with st.popover("🔗 Menu"):
-    st.page_link("https://www.coconut-libtool.com/", label="Home", icon="🏠")
-    st.page_link("pages/1 Scattertext.py", label="Scattertext", icon="1️⃣")
-    st.page_link("pages/2 Topic Modeling.py", label="Topic Modeling", icon="2️⃣")
-    st.page_link("pages/3 Bidirected Network.py", label="Bidirected Network", icon="3️⃣")
-    st.page_link("pages/4 Sunburst.py", label="Sunburst", icon="4️⃣")
-    st.page_link("pages/5 Burst Detection.py", label="Burst Detection", icon="5️⃣")
-    st.page_link("pages/6 Keywords Stem.py", label="Keywords Stem", icon="6️⃣")
-    st.page_link("pages/7 Sentiment Analysis.py", label="Sentiment Analysis", icon="7️⃣")
-    st.page_link("pages/8 Shifterator.py", label="Shifterator", icon="8️⃣")
-    st.page_link("pages/9 WordCloud.py", label = "WordCloud", icon = "9️⃣")
-
-with st.expander("Before you start", expanded = True):
+with st.expander("How to use this tool", expanded=False, icon=":material/menu_book:"):
     tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download"])
     with tab1:
         st.write('Sentiment analysis uses natural language processing to identify patterns in large text datasets, revealing the writer’s opinions, emotions, and attitudes. It assesses subjectivity (objective vs. subjective), polarity (positive, negative, neutral), and emotions (e.g., anger, joy, sadness, surprise, jealousy).') 
@@ -63,7 +37,7 @@ with st.expander("Before you start", expanded = True):
         st.write("3. Finally, you can visualize your data.")
         
     with tab3:
-        st.code("""
+        ui.grid_table("""
         +----------------+------------------------+----------------------------------+
         |     Source     |       File Type        |              Column              |
         +----------------+------------------------+----------------------------------+
@@ -86,7 +60,7 @@ with st.expander("Before you start", expanded = True):
         +----------------+------------------------|                                  |
         | Hathitrust     | .json                  |                                  |
         +----------------+------------------------+----------------------------------+
-        """, language=None)
+        """)
         
     with tab4:
         st.subheader(':blue[Sentiment Analysis]', anchor=False)
@@ -97,8 +71,7 @@ with st.expander("Before you start", expanded = True):
         st.text("Click Download button")
         st.markdown("![Downloading results](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/sentitable.png)")
         
-st.header("Sentiment Analysis", anchor=False)
-st.subheader('Put your file here...', anchor=False)
+ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
 #========unique id========
 @st.cache_resource(ttl=3600)
@@ -203,7 +176,7 @@ def readxls(file):
     return papers
 
 #===Read data===
-uploaded_file = st.file_uploader('', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_all)
+uploaded_file = st.file_uploader('Upload your file', label_visibility='collapsed', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_all)
 
 if uploaded_file is not None:
     try:
