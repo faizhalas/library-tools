@@ -14,7 +14,7 @@ st.html(
     'the keyword tools) and save the file as .csv, .xls or .xlsx.</p>'
     '</div>'
 )
-a, b, _ = st.columns([1.2, 1.2, 4])
+a, b, _ = st.columns([2, 2, 3])
 with a:
     st.page_link("tool_pages/0 FileChecker.py", label="Check your file first", icon=":material/fact_check:")
 with b:
