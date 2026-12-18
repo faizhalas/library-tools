@@ -2,7 +2,7 @@
 
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.coconut-libtool.com%2Fhome)](https://www.coconut-libtool.com/home)
 [![License](https://img.shields.io/github/license/faizhalas/library-tools?color=blue)](https://github.com/faizhalas/library-tools/blob/main/LICENSE)
-[![DOI](https://zenodo.org/badge/607498534.svg)](https://zenodo.org/badge/latestdoi/607498534)
+[![DOI](https://zenodo.org/badge/github/689170628.svg)](https://doi.org/10.5281/zenodo.25371573)
 
 [![Preview][share_img]][share_link]
 
