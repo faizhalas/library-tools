@@ -65,11 +65,11 @@ with st.expander("How to use this tool", expanded=False, icon=":material/menu_bo
     with tab4:
         st.subheader(':blue[Sentiment Analysis]', anchor=False)
         st.write("Click the three dots at the top right then select the desired format")
-        st.markdown("![Downloading visualization](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_sentiment.png)")
+        st.markdown("![Downloading visualization](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_sentiment.png)")
         st.divider()
         st.subheader(':blue[CSV Results]', anchor=False)
         st.text("Click Download button")
-        st.markdown("![Downloading results](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/sentitable.png)")
+        st.markdown("![Downloading results](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/sentitable.png)")
         
 ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
@@ -285,7 +285,7 @@ if uploaded_file is not None:
             with tab4:
                 st.subheader(':blue[CSV Results]', anchor=False)
                 st.text("Click Download button")
-                st.markdown("![Downloading results](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/sentitable.png)")
+                st.markdown("![Downloading results](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/sentitable.png)")
         
         elif(method == 'TextBlob'):
             

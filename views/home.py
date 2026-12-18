@@ -139,12 +139,12 @@ with tab_howto:
             st.divider()
             st.subheader(':blue[Biterm]', anchor=False)
             st.text("Click the three dots at the top right then select the desired format.")
-            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_biterm.jpg)")
+            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_biterm.jpg)")
             
             st.divider()
             st.subheader(':blue[BERTopic]', anchor=False)
             st.text("Click the camera icon on the top right menu")
-            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_bertopic.jpg)")
+            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_bertopic.jpg)")
             st.divider()
             st.subheader(':blue[CSV Result]', anchor=False)
             st.text("Click Download button")
@@ -199,10 +199,10 @@ with tab_howto:
         with tab4:
             st.subheader(":blue[Download visualization]", anchor=False)
             st.text("Zoom in, zoom out, or shift the nodes as desired, then right-click and select Save image as ...")
-            st.markdown("![Downloading graph](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_bidirected.jpg)")     
+            st.markdown("![Downloading graph](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_bidirected.jpg)")     
             st.subheader(":blue[Download table as CSV]", anchor=False)
             st.text("Hover cursor over table, and click download arrow")
-            st.markdown("![Downloading table](https://raw.githubusercontent.com/faizhalas/library-tools/refs/heads/main/images/tablenetwork.png)")     
+            st.markdown("![Downloading table](https://raw.githubusercontent.com/manika-lamba/library-tools/refs/heads/main/images/tablenetwork.png)")     
             
     elif option == 'Sunburst':
         tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download"])
@@ -244,10 +244,10 @@ with tab_howto:
         with tab4:  
             st.subheader(':blue[Sunburst]', anchor=False)
             st.text("Click the camera icon on the top right menu (you may need to hover your cursor within the visualization)")
-            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_bertopic.jpg)")
+            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_bertopic.jpg)")
             st.subheader(":blue[Download table as CSV]", anchor=False)
             st.text("Hover cursor over table, and click download arrow")
-            st.markdown("![Downloading table](https://raw.githubusercontent.com/faizhalas/library-tools/refs/heads/main/images/tablenetwork.png)")
+            st.markdown("![Downloading table](https://raw.githubusercontent.com/manika-lamba/library-tools/refs/heads/main/images/tablenetwork.png)")
 
     elif option == 'Burst Detection':
         tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download Visualization"])
@@ -395,11 +395,11 @@ with tab_howto:
         with tab4:
             st.subheader(':blue[Sentiment Analysis]', anchor=False)
             st.write("Click the three dots at the top right then select the desired format")
-            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_sentiment.png)")
+            st.markdown("![Downloading visualization](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_sentiment.png)")
             st.divider()
             st.subheader(':blue[CSV Results]', anchor=False)
             st.text("Click Download button")
-            st.markdown("![Downloading results](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/sentitable.png)")
+            st.markdown("![Downloading results](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/sentitable.png)")
 
     elif option == 'Shifterator':
         tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download Visualization"])

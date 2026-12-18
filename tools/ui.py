@@ -19,14 +19,15 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
 IMAGES = ROOT / "images"
-RAW_IMAGES = "https://raw.githubusercontent.com/faizhalas/library-tools/main/images/"
+RAW_IMAGES = "https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/"
 SITE = "https://www.coconut-libtool.com"
-GITHUB = "https://github.com/faizhalas/library-tools"
+GITHUB = "https://github.com/manika-lamba/library-tools"
+# The software version this app is; the website's How to cite section also lists the paper.
 CITATION = (
-    "Santosa, F. A., Lamba, M., George, C., & Downie, J. S. (2024). Coconut Libtool: "
-    "Bridging Textual Analysis Gaps for Non-Programmers. Proceedings of the Association "
-    "for Information Science and Technology, 61(1), 639–644. https://doi.org/10.1002/pra2.1072"
+    "Lamba, M., Santosa, F. A., Le, T., Wei, Y., & Tang, H. (2026, December 18). Coconut Libtool "
+    "(Version 2.0.1) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25371573"
 )
+CITE_URL = f"{SITE}/start-analyzing#cite-h"
 
 
 @dataclass(frozen=True)
@@ -204,7 +205,7 @@ def footer() -> None:
         f'<a href="{SITE}/information/tutorial" target="_blank">Tutorial</a>'
         f'<a href="{SITE}/information/data-privacy" target="_blank">Data privacy</a>'
         f'<a href="{GITHUB}" target="_blank">Source code</a>'
-        f'<a href="https://doi.org/10.1002/pra2.1072" target="_blank">Cite the paper</a></div>'
+        f'<a href="{CITE_URL}" target="_blank">How to cite</a></div>'
     )
 
 

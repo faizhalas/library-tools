@@ -80,10 +80,10 @@ with st.expander("How to use this tool", expanded=False, icon=":material/menu_bo
         with tab4:
             st.subheader(":blue[Download visualization]", anchor=False)
             st.text("Zoom in, zoom out, or shift the nodes as desired, then right-click and select Save image as ...")
-            st.markdown("![Downloading graph](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_bidirected.jpg)")     
+            st.markdown("![Downloading graph](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_bidirected.jpg)")     
             st.subheader(":blue[Download table as CSV]", anchor=False)
             st.text("Hover cursor over table, and click download arrow")
-            st.markdown("![Downloading table](https://raw.githubusercontent.com/faizhalas/library-tools/refs/heads/main/images/tablenetwork.png)")
+            st.markdown("![Downloading table](https://raw.githubusercontent.com/manika-lamba/library-tools/refs/heads/main/images/tablenetwork.png)")
             
 ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
