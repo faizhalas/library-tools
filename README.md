@@ -25,11 +25,6 @@ To cite the Coconut Libtool, please use the following reference:
 Santosa, F. A., Lamba, M., George, C., & Downie, J. S. (2024). Coconut Libtool: Bridging Textual Analysis Gaps for Non‐Programmers. Proceedings of the Association for Information Science and Technology, 61(1), 639–644. https://doi.org/10.1002/pra2.1072
 ```
 
-#### ArXiv
-```
-Santosa, F. A., Lamba, M., George, C., & Downie, J. S. (2024). Coconut Libtool: Bridging Textual Analysis Gaps for Non-Programmers. arXiv. https://doi.org/10.48550/ARXIV.2406.05949
-```
-
 #### Code
 ```
 Santosa, Faizhal Arif, Lamba, Manika, & George, Crissandra J. (2023). Coconut Libtool. Zenodo. https://doi.org/10.5281/zenodo.8323458
