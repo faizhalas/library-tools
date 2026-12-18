@@ -134,8 +134,8 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 /* guides and tabs */
 [data-testid="stExpander"] details { background: #fff; border-radius: 12px; }
 [data-testid="stExpander"] summary p { font-weight: 500; }
-[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: 4px; }
-[data-testid="stTabs"] button[data-baseweb="tab"] p { font-weight: 500; }
+[data-testid="stTabs"] [data-baseweb="tab-list"] { gap: 28px; flex-wrap: wrap; row-gap: 4px; }
+[data-testid="stTabs"] button[data-baseweb="tab"] { padding: 10px 2px; }
 
 /* requirement tables */
 .cl-table { width: 100%; border-collapse: collapse; font-size: 15px; background: #fff; border-radius: 10px; overflow: hidden; margin: 4px 0 12px; }
