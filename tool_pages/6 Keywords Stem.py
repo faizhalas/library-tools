@@ -15,38 +15,12 @@ from nltk.stem.snowball import SnowballStemmer
 import csv
 import sys
 from tools import sourceformat as sf
+from tools import ui
 
-#===config===
-st.set_page_config(
-    page_title="Coconut",
-    page_icon="🥥",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
 
-hide_streamlit_style = """
-            <style>
-            #MainMenu 
-            {visibility: hidden;}
-            footer {visibility: hidden;}
-            [data-testid="collapsedControl"] {display: none}
-            </style>
-            """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+ui.tool_header("keywords-stem")
 
-with st.popover("🔗 Menu"):
-    st.page_link("https://www.coconut-libtool.com/", label="Home", icon="🏠")
-    st.page_link("pages/1 Scattertext.py", label="Scattertext", icon="1️⃣")
-    st.page_link("pages/2 Topic Modeling.py", label="Topic Modeling", icon="2️⃣")
-    st.page_link("pages/3 Bidirected Network.py", label="Bidirected Network", icon="3️⃣")
-    st.page_link("pages/4 Sunburst.py", label="Sunburst", icon="4️⃣")
-    st.page_link("pages/5 Burst Detection.py", label="Burst Detection", icon="5️⃣")
-    st.page_link("pages/6 Keywords Stem.py", label="Keywords Stem", icon="6️⃣")
-    st.page_link("pages/7 Sentiment Analysis.py", label="Sentiment Analysis", icon="7️⃣")
-    st.page_link("pages/8 Shifterator.py", label="Shifterator", icon="8️⃣")
-    st.page_link("pages/9 WordCloud.py", label = "WordCloud", icon = "9️⃣")
-    
-with st.expander("Before you start", expanded = True):
+with st.expander("How to use this tool", expanded=False, icon=":material/menu_book:"):
     tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download Result"])
     with tab1:
         st.write("This approach is effective for locating basic words and aids in catching the true meaning of the word, which can lead to improved semantic analysis and comprehension of the text. Some people find it difficult to check keywords before performing bibliometrics (using software such as VOSviewer and Bibliometrix). This strategy makes it easy to combine and search for fundamental words from keywords, especially if you have a large number of keywords. To do stemming or lemmatization on other text, change the column name to 'Keyword' in your file.")
@@ -64,7 +38,7 @@ with st.expander("Before you start", expanded = True):
         st.error("Please check what has changed. It's possible some keywords failed to find their roots.", icon="🚨")
         
     with tab3:
-        st.code("""
+        ui.grid_table("""
         +----------------+------------------------+---------------------------------+
         |     Source     |       File Type        |             Column              |
         +----------------+------------------------+---------------------------------+
@@ -87,7 +61,7 @@ with st.expander("Before you start", expanded = True):
         +----------------+------------------------+---------------------------------+
         | Hathitrust     | .json                  | htid (Hathitrust ID)            |
         +----------------+------------------------+---------------------------------+
-        """, language=None)
+        """)
 
     with tab4:
         st.subheader(':blue[Result]', anchor=False)
@@ -99,8 +73,7 @@ with st.expander("Before you start", expanded = True):
         st.button('Click to download keywords 👈.')
         st.text("Go to List of Keywords and click Download button.")  
 
-st.header("Keywords Stem", anchor=False)
-st.subheader('Put your file here...', anchor=False)
+ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
 def reset_data():
      st.cache_data.clear()
@@ -207,7 +180,7 @@ def get_data(extype):
     list_of_column_key = [k for k in list_of_column_key if 'Keyword' in k]
     return list_of_column_key
 
-uploaded_file = st.file_uploader('', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_data)
+uploaded_file = st.file_uploader('Upload your file', label_visibility='collapsed', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_data)
 
 if uploaded_file is not None:
     try:
@@ -285,7 +258,7 @@ if uploaded_file is not None:
          
         keywords, key = clean_keyword(extype) 
          
-        if method is 'Lemmatization':
+        if method == 'Lemmatization':
             keywords, key = Lemmatization(extype)
         else:
             keywords, key = Stemming(extype)

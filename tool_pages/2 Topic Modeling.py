@@ -42,42 +42,16 @@ import os
 import time
 import json
 from tools import sourceformat as sf
+from tools import ui
 import datamapplot
 from sentence_transformers import SentenceTransformer
 import openai
 from transformers import pipeline
 
-#===config===
-st.set_page_config(
-    page_title="Coconut",
-    page_icon="🥥",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
 
-hide_streamlit_style = """
-            <style>
-            #MainMenu 
-            {visibility: hidden;}
-            footer {visibility: hidden;}
-            [data-testid="collapsedControl"] {display: none}
-            </style>
-            """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+ui.tool_header("topic-modeling")
 
-with st.popover("🔗 Menu"):
-    st.page_link("https://www.coconut-libtool.com/", label="Home", icon="🏠")
-    st.page_link("pages/1 Scattertext.py", label="Scattertext", icon="1️⃣")
-    st.page_link("pages/2 Topic Modeling.py", label="Topic Modeling", icon="2️⃣")
-    st.page_link("pages/3 Bidirected Network.py", label="Bidirected Network", icon="3️⃣")
-    st.page_link("pages/4 Sunburst.py", label="Sunburst", icon="4️⃣")
-    st.page_link("pages/5 Burst Detection.py", label="Burst Detection", icon="5️⃣")
-    st.page_link("pages/6 Keywords Stem.py", label="Keywords Stem", icon="6️⃣")
-    st.page_link("pages/7 Sentiment Analysis.py", label="Sentiment Analysis", icon="7️⃣")
-    st.page_link("pages/8 Shifterator.py", label="Shifterator", icon="8️⃣")
-    st.page_link("pages/9 WordCloud.py", label = "WordCloud", icon = "9️⃣")
-    
-with st.expander("Before you start", expanded = True):
+with st.expander("How to use this tool", expanded=False, icon=":material/menu_book:"):
         tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download"])
         with tab1:
             st.write("Topic modeling has numerous advantages for librarians in different aspects of their work. A crucial benefit is an ability to quickly organize and categorize a huge volume of textual content found in websites, institutional archives, databases, emails, and reference desk questions. Librarians can use topic modeling approaches to automatically identify the primary themes or topics within these documents, making navigating and retrieving relevant information easier. Librarians can identify and understand the prevailing topics of discussion by analyzing text data with topic modeling tools, allowing them to assess user feedback, tailor their services to meet specific needs and make informed decisions about collection development and resource allocation. Making ontologies, automatic subject classification, recommendation services, bibliometrics, altmetrics, and better resource searching and retrieval are a few examples of topic modeling. To do topic modeling on other text like chats and surveys, change the column name to 'Abstract' in your file.")
@@ -91,7 +65,7 @@ with st.expander("Before you start", expanded = True):
             st.error("This app includes lemmatization and stopwords for the abstract text. Currently, we only offer English words.", icon="💬")
             
         with tab3:
-            st.code("""
+            ui.grid_table("""
             +----------------+------------------------+----------------------------------+
             |     Source     |       File Type        |              Column              |
             +----------------+------------------------+----------------------------------+
@@ -114,7 +88,7 @@ with st.expander("Before you start", expanded = True):
             +----------------+------------------------|                                  |
             | Hathitrust     | .json                  |                                  |
             +----------------+------------------------+----------------------------------+
-            """, language=None)
+            """)
             
         with tab4:  
             st.subheader(':blue[pyLDA]', anchor=False)
@@ -135,8 +109,7 @@ with st.expander("Before you start", expanded = True):
             st.text("Click Download button")
             st.button('Download Results.',on_click=None)
 
-st.header("Topic Modeling", anchor=False)
-st.subheader('Put your file here...', anchor=False)
+ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
 #========unique id========
 @st.cache_resource(ttl=3600)
@@ -250,7 +223,7 @@ def readxls(file):
     return papers
 
 #===Read data===
-uploaded_file = st.file_uploader('', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_all)
+uploaded_file = st.file_uploader('Upload your file', label_visibility='collapsed', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_all)
 
 if uploaded_file is not None:
     try:
