@@ -16,6 +16,7 @@ st.set_page_config(
 )
 st.logo(ui.image("logo-wordmark.png"), link=ui.SITE, icon_image=ui.image("logo-mark.png"), size="large")
 ui.apply_theme()
+ui.load_nltk()
 
 page = ui.navigation("views/home.py")
 page.run()
