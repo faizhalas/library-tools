@@ -9,6 +9,8 @@ from __future__ import annotations
 import base64
 import html
 import re
+import sys
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -258,3 +260,26 @@ def grid_table(text: str) -> None:
         out.append("</tr>")
     out.append("</tbody></table>")
     st.html("".join(out))
+
+
+# ---- NLTK loading -------------------------------------------------------------------
+_NLTK_LOCK = threading.Lock()
+
+
+def load_nltk() -> None:
+    """Import NLTK once, safely, before any tool page runs.
+
+    If an earlier import of NLTK was cut off part-way, Python keeps the half-loaded
+    package and every later `import nltk` fails until the server restarts. This clears
+    the broken pieces and imports NLTK again. A lock keeps two visitors from loading it
+    at once.
+    """
+    with _NLTK_LOCK:
+        try:
+            import nltk
+
+            nltk.data.path  # missing on a half-loaded package
+        except Exception:
+            for name in [m for m in sys.modules if m == "nltk" or m.startswith("nltk.")]:
+                del sys.modules[name]
+            import nltk  # noqa: F401
