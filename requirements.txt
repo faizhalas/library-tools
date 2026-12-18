@@ -1,5 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+pyarrow<21
 pip
-streamlit
+streamlit==1.56.0
 scikit-learn
 gensim
 nltk
