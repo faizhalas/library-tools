@@ -1,9 +1,26 @@
 [theme]
-base="light"
+base = "light"
+# Coconut Libtool colours, the same as www.coconut-libtool.com
+primaryColor = "#0d7480"
+backgroundColor = "#f7f9fa"
+secondaryBackgroundColor = "#ecf0f2"
+textColor = "#1f3038"
+linkColor = "#0d7480"
+borderColor = "#d5dee2"
+showWidgetBorder = true
+baseRadius = "0.5rem"
+buttonRadius = "0.5rem"
+# The website's fonts, loaded from Google Fonts
+font = "'Funnel Sans':https://fonts.googleapis.com/css2?family=Funnel+Sans:wght@400..600&display=swap, sans-serif"
+headingFont = "'Funnel Display':https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..600&display=swap, sans-serif"
+codeFont = "'DM Mono':https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap, monospace"
+headingFontWeights = [500, 500, 500, 500, 500, 500]
+baseFontSize = 16
 
 [client]
 showErrorDetails = false
 showSidebarNavigation = false
+toolbarMode = "minimal"
 
 [server]
 maxUploadSize = 100
