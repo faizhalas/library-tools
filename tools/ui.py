@@ -45,7 +45,7 @@ class Tool:
 
 TOOLS: list[Tool] = [
     Tool("file-checker", "File Checker", "tool_pages/0 FileChecker.py", "FileChecker", ":material/fact_check:",
-         "", "Start", "See which tools can read your file before you start.", "Any export"),
+         "", "Start", "See which tools can read your file before you start.", "Any file"),
     Tool("keywords-stem", "Keywords Stem", "tool_pages/6 Keywords Stem.py", "Keywords_Stem", ":material/spellcheck:",
          "lemma.png", "Keywords", "Joins word forms, so libraries and library count as one keyword.", "Keywords"),
     Tool("bidirected", "Bidirected Network", "tool_pages/3 Bidirected Network.py", "Bidirected_Network", ":material/hub:",
@@ -160,6 +160,7 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .cl-hero__eyebrow { color: #0d7480; font-weight: 500; font-size: 14px; margin: 0 0 10px; }
 .cl-hero h1 { font-size: clamp(2.2rem, 4.2vw, 3.6rem); line-height: 1.04; margin: 0; padding: 0; max-width: 16ch; }
 .cl-hero p.cl-hero__lead { font-size: 1.15rem; color: #3c4a51; max-width: 60ch; margin: 14px 0 0; }
+.cl-hero p.cl-hero__note { font-size: 0.95rem; color: #5d6b72; max-width: 60ch; margin: 10px 0 0; }
 .cl-group { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 0 4px; }
 .cl-group h2 { font-size: 1.6rem; margin: 0; padding: 0; }
 .cl-group span { color: #5d6b72; font-size: 15px; }

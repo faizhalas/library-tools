@@ -6,9 +6,12 @@ from tools import ui
 st.html(
     '<div class="cl-hero">'
     '<p class="cl-hero__eyebrow">Free · open source · no code</p>'
-    '<h1>Text mining for researchers</h1>'
-    '<p class="cl-hero__lead">Upload an export from Scopus, Web of Science, Lens.org, Dimensions, OpenAlex, '
-    'HathiTrust or PubMed Central, pick a tool and read the result on the same screen.</p>'
+    '<h1>Text analysis and visualization</h1>'
+    '<p class="cl-hero__lead">Upload your own texts, such as survey answers, reviews or abstracts, or an export '
+    'from Scopus, Web of Science, PubMed Central, HathiTrust, Lens.org, Dimensions or OpenAlex. '
+    'Pick a tool and read the chart on the same screen.</p>'
+    '<p class="cl-hero__note">Using your own data? Put the texts in a column named Abstract (or Keyword for '
+    'the keyword tools) and save the file as .csv, .xls or .xlsx.</p>'
     '</div>'
 )
 a, b, _ = st.columns([1.2, 1.2, 4])
