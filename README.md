@@ -1,13 +1,13 @@
 # Coconut Libtool
 
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.coconut-libtool.com%2Fhome)](https://www.coconut-libtool.com/home)
-[![License](https://img.shields.io/github/license/faizhalas/library-tools?color=blue)](https://github.com/faizhalas/library-tools/blob/main/LICENSE)
-[![DOI](https://zenodo.org/badge/607498534.svg)](https://zenodo.org/badge/latestdoi/607498534)
+[![License](https://img.shields.io/github/license/manika-lamba/library-tools?color=blue)](https://github.com/manika-lamba/library-tools/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/github/689170628.svg)](https://doi.org/10.5281/zenodo.25371573)
 
 [![Preview][share_img]][share_link]
 
 [share_link]: https://www.coconut-libtool.com
-[share_img]: https://raw.githubusercontent.com/faizhalas/library-tools/main/images/coconut-web.jpg
+[share_img]: https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/coconut-web.jpg
 
 ### What is Coconut?
 The coconut tree is known as one of the most useful trees. Each part of this important tree has an integral function from the leaves producing oxygen through photosynthesis to the shells, oil, wood, flowers, and husks being used in a variety of ways, such as building houses, cooking, and more.
@@ -23,11 +23,6 @@ To cite the Coconut Libtool, please use the following reference:
 #### Paper
 ```
 Santosa, F. A., Lamba, M., George, C., & Downie, J. S. (2024). Coconut Libtool: Bridging Textual Analysis Gaps for Non‐Programmers. Proceedings of the Association for Information Science and Technology, 61(1), 639–644. https://doi.org/10.1002/pra2.1072
-```
-
-#### ArXiv
-```
-Santosa, F. A., Lamba, M., George, C., & Downie, J. S. (2024). Coconut Libtool: Bridging Textual Analysis Gaps for Non-Programmers. arXiv. https://doi.org/10.48550/ARXIV.2406.05949
 ```
 
 #### Code

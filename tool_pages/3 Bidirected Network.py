@@ -20,43 +20,17 @@ import sys
 import time
 import json
 from tools import sourceformat as sf
+from tools import ui
 import networkx as nx
 import matplotlib.pyplot as plt
 import plotly.graph_objects as go
 import altair as alt
 import altair_nx as anx
 
-#===config===
-st.set_page_config(
-    page_title="Coconut",
-    page_icon="🥥",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
 
-hide_streamlit_style = """
-            <style>
-            #MainMenu 
-            {visibility: hidden;}
-            footer {visibility: hidden;}
-            [data-testid="collapsedControl"] {display: none}
-            </style>
-            """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
+ui.tool_header("bidirected")
 
-with st.popover("🔗 Menu"):
-    st.page_link("https://www.coconut-libtool.com/", label="Home", icon="🏠")
-    st.page_link("pages/1 Scattertext.py", label="Scattertext", icon="1️⃣")
-    st.page_link("pages/2 Topic Modeling.py", label="Topic Modeling", icon="2️⃣")
-    st.page_link("pages/3 Bidirected Network.py", label="Bidirected Network", icon="3️⃣")
-    st.page_link("pages/4 Sunburst.py", label="Sunburst", icon="4️⃣")
-    st.page_link("pages/5 Burst Detection.py", label="Burst Detection", icon="5️⃣")
-    st.page_link("pages/6 Keywords Stem.py", label="Keywords Stem", icon="6️⃣")
-    st.page_link("pages/7 Sentiment Analysis.py", label="Sentiment Analysis", icon="7️⃣")
-    st.page_link("pages/8 Shifterator.py", label="Shifterator", icon="8️⃣")
-    st.page_link("pages/9 WordCloud.py", label = "WordCloud", icon = "9️⃣")
-
-with st.expander("Before you start", expanded = True):
+with st.expander("How to use this tool", expanded=False, icon=":material/menu_book:"):
 
         tab1, tab2, tab3, tab4 = st.tabs(["Prologue", "Steps", "Requirements", "Download"])
         with tab1:
@@ -77,7 +51,7 @@ with st.expander("Before you start", expanded = True):
             st.error("If the table contains many rows, the network will take more time to process. Please use it efficiently.", icon="⌛")
             
         with tab3:
-            st.code("""
+            ui.grid_table("""
             +----------------+------------------------+---------------------------------+
             |     Source     |       File Type        |             Column              |
             +----------------+------------------------+---------------------------------+
@@ -101,18 +75,17 @@ with st.expander("Before you start", expanded = True):
             +----------------+------------------------+---------------------------------+
             | Hathitrust     | .json                  | htid (Hathitrust ID)            |
             +----------------+------------------------+---------------------------------+
-            """, language=None)    
+            """)    
 
         with tab4:
             st.subheader(":blue[Download visualization]", anchor=False)
             st.text("Zoom in, zoom out, or shift the nodes as desired, then right-click and select Save image as ...")
-            st.markdown("![Downloading graph](https://raw.githubusercontent.com/faizhalas/library-tools/main/images/download_bidirected.jpg)")     
+            st.markdown("![Downloading graph](https://raw.githubusercontent.com/manika-lamba/library-tools/main/images/download_bidirected.jpg)")     
             st.subheader(":blue[Download table as CSV]", anchor=False)
             st.text("Hover cursor over table, and click download arrow")
-            st.markdown("![Downloading table](https://raw.githubusercontent.com/faizhalas/library-tools/refs/heads/main/images/tablenetwork.png)")
+            st.markdown("![Downloading table](https://raw.githubusercontent.com/manika-lamba/library-tools/refs/heads/main/images/tablenetwork.png)")
             
-st.header("Bidirected Network", anchor=False)
-st.subheader('Put your file here...', anchor=False)
+ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
 #===clear cache===
 def reset_all():
@@ -208,7 +181,7 @@ def readxls(file):
     return papers
 
 #===Read data===
-uploaded_file = st.file_uploader('', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_all)
+uploaded_file = st.file_uploader('Upload your file', label_visibility='collapsed', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_all)
 
 if uploaded_file is not None:
     try:
@@ -287,7 +260,7 @@ if uploaded_file is not None:
             arul[keyword] = arul[keyword].apply(stem_words)
             return arul
     
-        if method is 'Lemmatization':
+        if method == 'Lemmatization':
             arul = lemma_arul(extype)
         else:
             arul = stem_arul(extype)
