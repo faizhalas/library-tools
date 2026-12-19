@@ -4,6 +4,7 @@ import pandas as pd
 import plotly.express as px
 import numpy as np
 import sys
+import re
 from tools import sourceformat as sf
 from tools import ui
 
@@ -20,11 +21,12 @@ with st.expander("How to use this tool", expanded=False, icon=":material/menu_bo
         with tab2:
             st.text("1. Put your CSV file.")
             st.text("2. You can set the range of years to see how it changed.")
-            st.text("3. The sunburst has 3 levels. The inner circle is the type of data, meanwhile, the middle is the source title and the outer is the year the article was published.")
-            st.text("4. The size of the slice depends on total documents. The average of inner and middle levels is calculated by formula below:")
+            st.text("3. Pick the columns for the rings, from the centre outward. Any column works: type, source, year, region, survey answer and so on. For database exports, Document Type, Source title and Year are picked for you.")
+            st.text("4. A slice's size is its number of records, or the total of a number column you pick. The colour shows the total of a number column, such as Cited by; the colour scale is centred on this weighted average:")
             st.code('avg = sum(a * weights) / sum(weights)', language='python')
             
         with tab3:
+            st.write("Any columns work for the rings, from your own spreadsheet or a database export. For these exports, the usual columns are picked for you:")
             ui.grid_table("""
             +----------------+------------------------+--------------------------------------+
             |     Source     |       File Type        |     Column                           |
@@ -169,94 +171,84 @@ if uploaded_file is not None:
         elif extype.endswith(('.xls', '.xlsx')):
             papers = readxls(uploaded_file)
 
-        @st.cache_data(ttl=3600)
-        def get_minmax(extype):
-            extype = extype
-            MIN = int(papers['Year'].min())
-            MAX = int(papers['Year'].max())
-            MIN1 = int(papers['Cited by'].min())
-            MAX1 = int(papers['Cited by'].max())
-            GAP = MAX - MIN
-            unique_stitle = set()
-            unique_stitle.update(papers['Source title'].dropna())
-            list_stitle = sorted(list(unique_stitle))
-            return papers, MIN, MAX, GAP, MIN1, MAX1, list_stitle
-
         tab1, tab2 = st.tabs(["📈 Generate visualization", "📓 Recommended Reading"])
-        
-        with tab1:    
+
+        with tab1:
             #===sunburst===
-            try:
-                papers, MIN, MAX, GAP, MIN1, MAX1, list_stitle = get_minmax(extype)
-            except KeyError:
-                st.error('Error: Please check again your columns.')
-                sys.exit(1)
+            papers = papers.copy()
+            all_cols = list(papers.columns)
+            num_cols = [c for c in all_cols if pd.api.types.is_numeric_dtype(papers[c])]
 
-            stitle = st.selectbox('Focus on', (list_stitle), index=None, on_change=reset_all)
-            
-            if (GAP != 0):
-                col1, col2 = st.columns(2)
-                YEAR = col1.slider('Year', min_value=MIN, max_value=MAX, value=(MIN, MAX))
-                KEYLIM = col2.slider('Cited By Count',min_value = MIN1, max_value = MAX1, value = (MIN1,MAX1))
-                with st.expander("Filtering settings"):
-                    invert_keys = st.toggle("Invert keys")
-                    filtered_keys = st.text_input("Filter words in source, seperate with semicolon (;)", value = "\n", on_change=None) 
-                    select_col = st.selectbox("Column to filter from", (list(papers)))
-                keylist = filtered_keys.split(";")
-                
-            else:
-                col1.write('You only have data in ', (MAX))
-                YEAR = (MIN, MAX)
-                KEYLIM = col2.slider('Cited By Count',min_value = MIN1, max_value = MAX1, value = (MIN1,MAX1))
-                
-            @st.cache_data(ttl=3600)
-            def listyear(extype):
-                global papers
-                years = list(range(YEAR[0],YEAR[1]+1))
-                cited = list(range(KEYLIM[0],KEYLIM[1]+1))
+            #===rings: any columns, centre to edge===
+            default_rings = [c for c in ['Document Type', 'Source title', 'Year'] if c in all_cols]
+            rings = st.multiselect(
+                'Rings, from the centre outward',
+                all_cols, default=default_rings, max_selections=4,
+                help='Pick 1 to 4 columns. Each ring splits the slices of the ring inside it by the values of one column, such as type, source, year, region or survey answer.')
+
+            c1, c2 = st.columns(2)
+            size_opts = ['Number of records'] + [c for c in num_cols if c not in rings]
+            size_by = c1.selectbox('Slice size', size_opts,
+                help='Number of records counts the rows in each slice. A number column adds up its values instead.')
+            color_opts = ['None'] + [c for c in num_cols if c not in rings]
+            color_default = color_opts.index('Cited by') if 'Cited by' in color_opts else 0
+            color_by = c2.selectbox('Colour by', color_opts, index=color_default,
+                help='Colours each slice by the total of a number column, such as citations.')
+
+            #===filters===
+            if 'Year' in num_cols and papers['Year'].notna().any():
+                MIN, MAX = int(papers['Year'].min()), int(papers['Year'].max())
+                if MAX > MIN:
+                    YEAR = st.slider('Year', min_value=MIN, max_value=MAX, value=(MIN, MAX))
+                    papers = papers[papers['Year'].between(YEAR[0], YEAR[1])]
+            if 'Source title' in all_cols:
+                stitle = st.selectbox('Focus on a source', sorted(papers['Source title'].dropna().astype(str).unique()), index=None)
                 if stitle:
-                    papers = papers[papers['Source title'].str.contains(stitle, case=False, na=False)]
-                papers = papers.loc[papers['Year'].isin(years)]
-                papers = papers.loc[papers['Cited by'].isin(cited)]
-                papers['Cited by'] = papers['Cited by'].fillna(0)
-                return years, papers
-            
-            @st.cache_data(ttl=3600)
-            def vis_sunburst(extype):
-                data = papers.copy()
-                data['Cited by'] = data['Cited by'].fillna(0)
+                    papers = papers[papers['Source title'].astype(str).str.contains(stitle, case=False, na=False, regex=False)]
+            with st.expander("Filtering settings"):
+                select_col = st.selectbox("Column to filter from", all_cols)
+                filtered_keys = st.text_input("Words to filter by, separated with semicolons (;)")
+                invert_keys = st.toggle("Keep only rows with these words (off: remove them)")
+            keylist = [k.strip() for k in filtered_keys.split(";") if k.strip()]
+            if keylist:
+                hit = papers[select_col].astype(str).str.contains('|'.join(map(re.escape, keylist)), case=False, na=False)
+                papers = papers[hit] if invert_keys else papers[~hit]
 
-                #filtering
-                if(invert_keys):
-                    data = data[data[select_col].str.contains('|'.join(keylist), na=False)]
+            def vis_sunburst(data, rings, size_by, color_by):
+                vis = data[rings].copy()
+                for c in rings:
+                    vis[c] = data[c].astype('string').fillna('(blank)').str.strip().replace('', '(blank)')
+                    vis[c] = vis[c].str.replace(r'\.0$', '', regex=True) if c in num_cols else vis[c]
+                vis['_size'] = 1 if size_by == 'Number of records' else pd.to_numeric(data[size_by], errors='coerce').fillna(0)
+                aggs = {'_size': 'sum'}
+                if color_by != 'None':
+                    vis['_color'] = pd.to_numeric(data[color_by], errors='coerce').fillna(0)
+                    aggs['_color'] = 'sum'
+                viz = vis.groupby(rings).agg(aggs).reset_index()
+                viz = viz[viz['_size'] > 0]
+                size_name = 'total records' if size_by == 'Number of records' else size_by
+                viz = viz.rename(columns={'_size': size_name, '_color': color_by})
+                if color_by != 'None':
+                    mid = np.average(viz[color_by], weights=viz[size_name]) if viz[size_name].sum() > 0 else None
+                    fig = px.sunburst(viz, path=rings, values=size_name, color=color_by,
+                                      color_continuous_scale='RdBu', color_continuous_midpoint=mid)
                 else:
-                    data = data[~data[select_col].str.contains('|'.join(keylist), na=False)]
-
-                vis = pd.DataFrame()
-                vis[['doctype','source','citby','year']] = data[['Document Type','Source title','Cited by','Year']]
-                viz=vis.groupby(['doctype', 'source', 'year'])['citby'].agg(['sum','count']).reset_index()  
-                viz.rename(columns={'sum': 'cited by', 'count': 'total docs'}, inplace=True)
-        
-                fig = px.sunburst(viz, path=['doctype', 'source', 'year'], values='total docs',
-                              color='cited by', 
-                              color_continuous_scale='RdBu',
-                              color_continuous_midpoint=np.average(viz['cited by'], weights=viz['total docs']))
-                fig.update_layout(height=800, width=1200)
+                    fig = px.sunburst(viz, path=rings, values=size_name)
+                fig.update_layout(height=800)
                 return fig, viz
-            
-            years, papers = listyear(extype)
-    
-            
-            if {'Document Type','Source title','Cited by','Year'}.issubset(papers.columns):
-              
-                if st.button("Submit", on_click = reset_all):
-                    fig, viz = vis_sunburst(extype)
-                    st.plotly_chart(fig, height=800, width=1200)
-                    st.dataframe(viz)
-               
-            else:
-                st.error('We require these columns: Document Type, Source title, Cited by, Year', icon="🚨")
-        
+
+            if not rings:
+                st.info('Pick at least one column for the rings.', icon="ℹ️")
+            elif papers.empty:
+                st.warning('No rows are left after filtering. Widen the year range or change the filters.', icon="⚠️")
+            elif st.button("Submit"):
+                leaves = papers[rings].astype(str).drop_duplicates().shape[0]
+                if leaves > 3000:
+                    st.warning(f'The outer ring has {leaves:,} slices, so it may be slow and hard to read. Try fewer rings or a column with fewer distinct values.', icon="⚠️")
+                fig, viz = vis_sunburst(papers, rings, size_by, color_by)
+                st.plotly_chart(fig, use_container_width=True)
+                st.dataframe(viz, hide_index=True)
+
         with tab2:
             st.markdown('**numpy.average — NumPy v1.24 Manual. (n.d.). Numpy.Average — NumPy v1.24 Manual.** https://numpy.org/doc/stable/reference/generated/numpy.average.html')
             st.markdown('**Sunburst. (n.d.). Sunburst Charts in Python.** https://plotly.com/python/sunburst-charts/')
