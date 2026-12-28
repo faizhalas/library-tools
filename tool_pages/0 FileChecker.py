@@ -2,26 +2,10 @@ import streamlit as st
 import pandas as pd
 import json
 from tools import sourceformat as sf
+from tools import ui
 
-#===config===
-st.set_page_config(
-    page_title="Coconut",
-    page_icon="🥥",
-    layout="wide",
-    initial_sidebar_state="collapsed"
-)
 
-hide_streamlit_style = """
-            <style>
-            #MainMenu 
-            {visibility: hidden;}
-            footer {visibility: hidden;}
-            [data-testid="collapsedControl"] {display: none}
-            </style>
-            """
-st.markdown(hide_streamlit_style, unsafe_allow_html=True)
-
-st.page_link("https://www.coconut-libtool.com/the-app", label="Go to app", icon="🥥")
+ui.tool_header("file-checker")
 
 def reset_data():
      st.cache_data.clear()
@@ -117,11 +101,10 @@ def readxls(file):
     
     return papers
 
-st.header('File Checker', anchor=False)
-st.subheader('Put your file here...', anchor=False)
+ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up to 100 MB")
 
 #===read data===
-uploaded_file = st.file_uploader('', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_data)
+uploaded_file = st.file_uploader('Upload your file', label_visibility='collapsed', type=['csv', 'txt', 'json', 'tar.gz', 'xml', 'xls', 'xlsx'], on_change=reset_data)
 
 if uploaded_file is not None:
     extype = get_ext(uploaded_file)

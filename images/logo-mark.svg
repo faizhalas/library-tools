@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Coconut Libtool</title>
+  <rect width="64" height="64" rx="14" fill="#0d7480"/>
+  <path d="M44.1 17.9A20 20 0 1 0 44.1 46.1" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M27.9 27.5A6.6 6.6 0 1 0 27.9 36.5" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M32.6 25.4V38.6H38.8" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49.6" cy="29.2" r="2.1" fill="#ffffff"/>
+  <circle cx="48.6" cy="38.4" r="2.1" fill="#ffffff"/>
+</svg>
