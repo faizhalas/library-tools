@@ -1,4 +1,4 @@
-# Coconut Libtool - Text Analysis and Visualization for Everyone
+# Coconut Libtool: Text Analysis and Visualization for Everyone
 
 <a href="https://www.coconut-libtool.com"><img src="images/coconut-web.jpg" width="900" alt="Coconut Libtool" /></a>
 
