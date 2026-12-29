@@ -4,14 +4,14 @@
 
 <!-- badges: start -->
 [![Website](https://img.shields.io/website?url=https%3A%2F%2Fwww.coconut-libtool.com)](https://www.coconut-libtool.com)
-[![Open the app](https://img.shields.io/badge/app-open%20in%20browser-0d7480)](https://coconut-libtool.streamlit.app)
+[![Open the app](https://img.shields.io/badge/app-open%20in%20browser-0d7480)](https://coconut-libtool.streamlit.app/)
 [![License](https://img.shields.io/github/license/manika-lamba/library-tools?color=blue)](LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25371573.svg)](https://doi.org/10.5281/zenodo.25371573)
 <!-- badges: end -->
 
 Coconut Libtool is a free, open-source web application for analyzing and visualizing text. It runs in your browser and needs no code, so librarians, researchers, teachers and students can try text mining without programming skills.
 
-Upload your own texts, such as survey answers, reviews or abstracts, or an export from Scopus, Web of Science, PubMed Central and other databases. Then run any of nine analyses, from topic modeling and sentiment analysis to keyword networks and burst detection.
+Upload your own texts, such as survey answers, reviews, abstracts, or an export from Scopus, Web of Science, PubMed Central and other databases. Then run any of nine analyses, from topic modeling and sentiment analysis to keyword networks and burst detection.
 
 **[Open the app](https://coconut-libtool.streamlit.app)** \| **[Website](https://www.coconut-libtool.com)** \| **[Tutorial](https://www.coconut-libtool.com/information/tutorial)** \| **[Example files](https://www.coconut-libtool.com/sample-files)**
 
@@ -65,7 +65,7 @@ The packages include PyTorch, so the first install is large.
 
 Text is everywhere in library and research work: open-ended survey answers, user feedback, chat logs, abstracts, full-text articles and digitized books. Python and R offer strong tools for studying it, but not everyone has the time or training to use them.
 
-Coconut Libtool closes that gap. It puts established text mining methods behind simple menus, so you can go from a file to a visualization on one screen, then download the results for a report, a paper or another program such as VOSviewer or Bibliometrix.
+Coconut Libtool closes that gap. It puts established text mining methods behind simple menus, so you can go from a file to a visualization on one screen, then download the results for a report, a paper, or another program such as VOSviewer or Bibliometrix.
 
 ### Why "Coconut"?
 
@@ -264,7 +264,7 @@ For MLA, Chicago, Harvard and IEEE styles, see [How to cite](https://www.coconut
 ### Creators
 
 - **[Manika Lamba](https://manika-lamba.github.io/)**, University of Oklahoma: project lead and co-creator (2022–present)
-- **[Faizhal Arif Santosa](https://faizhalas.github.io/)**, University of Sheffield: developer and co-creator (2022–2025)
+- **[Faizhal Arif Santosa](https://faizhalas.github.io/)**, University of Sheffield: developer and co-creator (2022–2026)
 
 ### Contributors
 
