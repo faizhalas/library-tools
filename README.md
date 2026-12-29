@@ -143,7 +143,7 @@ The text tools are built for English, including their stop word lists and lemmat
 
 ## Screenshots
 
-The screenshots use a made-up sample file.
+The screenshots use a Scopus sample file.
 
 ### Choose a tool
 
