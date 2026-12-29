@@ -278,7 +278,7 @@ Thank you to everyone who has helped build Coconut Libtool.
 
 ### Maintainer
 
-Manika Lamba
+Manika Lamba (manika@ou.edu)
 
 ------------------------------------------------------------------------
 
