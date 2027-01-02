@@ -167,7 +167,7 @@ The screenshots use a Scopus sample file.
 ![Bidirected Network](images/readme/bidirected-network.png)
 </details>
 
-<details open>
+<details>
 <summary><b>Sunburst</b>: any columns as nested rings</summary>
 
 ![Sunburst](images/readme/sunburst.png)
@@ -181,7 +181,7 @@ The screenshots use a Scopus sample file.
 
 ### Text tools
 
-<details open>
+<details>
 <summary><b>Topic Modeling</b>: themes in your texts</summary>
 
 ![Topic Modeling](images/readme/topic-modeling.png)
