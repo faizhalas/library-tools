@@ -66,12 +66,12 @@ def reset_all():
     st.cache_data.clear()
 
 #===check type===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(extype):
     extype = uploaded_file.name
     return extype
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(extype):
     papers = pd.read_csv(uploaded_file)
     #lens.org
@@ -91,12 +91,11 @@ def upload(extype):
                                'type': 'Document Type', 'primary_location.source.display_name': 'Source title'}, inplace=True)
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -112,11 +111,10 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_json(extype):
     col_dict={'title': 'title',
     'rights_date_used': 'Year',
@@ -140,7 +138,7 @@ def conv_pub(extype):
     st.write(keywords)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:

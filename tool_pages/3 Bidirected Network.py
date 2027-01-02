@@ -92,12 +92,12 @@ def reset_all():
     st.cache_data.clear()
 
 #===check type===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(extype):
     extype = uploaded_file.name
     return extype
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(extype):
     papers = pd.read_csv(uploaded_file)
 
@@ -116,12 +116,11 @@ def upload(extype):
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -138,11 +137,10 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_json(extype):
     col_dict={'title': 'title',
     'rights_date_used': 'Year',
@@ -156,7 +154,7 @@ def conv_json(extype):
     keywords.rename(columns=col_dict,inplace=True)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_pub(extype):
     if (get_ext(extype)).endswith('.tar.gz'):
         bytedata = extype.read()
@@ -166,7 +164,7 @@ def conv_pub(extype):
         keywords = sf.readxml(bytedata)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:
@@ -197,7 +195,7 @@ if uploaded_file is not None:
         elif extype.endswith(('.xls', '.xlsx')):
             papers = readxls(uploaded_file)
         
-        @st.cache_data(ttl=3600)
+        @st.cache_data(ttl=3600, scope="session")
         def get_data_arul(extype):
             list_of_column_key = list(papers.columns)
             list_of_column_key = [k for k in list_of_column_key if 'Keyword' in k]
@@ -223,7 +221,7 @@ if uploaded_file is not None:
                     ['Circular','Kamada Kawai','Random','Spring','Shell'])
     
         #===body=== 
-        @st.cache_data(ttl=3600)
+        @st.cache_data(ttl=3600, scope="session")
         def clean_arul(extype):
             global keyword, papers
             try:
@@ -240,7 +238,7 @@ if uploaded_file is not None:
         arul = clean_arul(extype)   
     
         #===stem/lem===
-        @st.cache_data(ttl=3600)
+        @st.cache_data(ttl=3600, scope="session")
         def lemma_arul(extype):
             lemmatizer = WordNetLemmatizer()
             def lemmatize_words(text):
@@ -250,7 +248,7 @@ if uploaded_file is not None:
             arul[keyword] = arul[keyword].apply(lemmatize_words)
             return arul
         
-        @st.cache_data(ttl=3600)
+        @st.cache_data(ttl=3600, scope="session")
         def stem_arul(extype):
             stemmer = SnowballStemmer("english")
             def stem_words(text):
@@ -265,7 +263,7 @@ if uploaded_file is not None:
         else:
             arul = stem_arul(extype)
         
-        @st.cache_data(ttl=3600)
+        @st.cache_data(ttl=3600, scope="session")
         def arm(extype):
             arule = arul[keyword].str.split(' ; ')
             arule_list = arule.values.tolist()  
@@ -292,7 +290,7 @@ if uploaded_file is not None:
         
         with tab1:
             #===Association rules===
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def freqitem(extype):
                 freq_item = fpgrowth(df, min_support=supp, use_colnames=True, max_len=maxlen)
                 return freq_item
@@ -304,7 +302,7 @@ if uploaded_file is not None:
             with col2:
                  showall = st.checkbox('Show all nodes', value=True, on_change=reset_all)
     
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def arm_table(extype):
                 restab = association_rules(freq_item, metric='confidence', min_threshold=conf) 
                 restab = restab[['antecedents', 'consequents', 'antecedent support', 'consequent support', 'support', 'confidence', 'lift', 'conviction']]
@@ -327,7 +325,7 @@ if uploaded_file is not None:
                     
                 if st.button('📈 Generate network visualization', on_click=reset_all):
                     with st.spinner('Visualizing, please wait ....'): 
-                        @st.cache_data(ttl=3600)
+                        @st.cache_data(ttl=3600, scope="session")
                         def map_node(extype):
                             res['to'] = res['antecedents'] + ' → ' + res['consequents'] + '\n Support = ' +  res['support'].astype(str) + '\n Confidence = ' +  res['confidence'].astype(str) + '\n Conviction = ' +  res['conviction'].astype(str)
                             res_ant = res[['antecedents','antecedent support']].rename(columns={'antecedents': 'node', 'antecedent support': 'size'}) 
@@ -339,7 +337,7 @@ if uploaded_file is not None:
 
                         if dispmethod == "Agraph":
 
-                            @st.cache_data(ttl=3600)
+                            @st.cache_data(ttl=3600, scope="session")
                             def arul_network(extype):
                                 nodes = []
                                 edges = []
@@ -383,7 +381,7 @@ if uploaded_file is not None:
 
 
                         elif(dispmethod=="Altair-nx"):
-                            @st.cache_data(ttl=3600)
+                            @st.cache_data(ttl=3600, scope="session")
                             def graphmaker(__netgraph):
 
                                 #add nodes, w is weight, x is node label

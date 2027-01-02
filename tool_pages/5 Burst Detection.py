@@ -84,7 +84,7 @@ def reset_all():
 # Initialize NLP model
 nlp = spacy.load("en_core_web_sm")
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(extype):
     df = pd.read_csv(uploaded_file)
     #lens.org
@@ -106,24 +106,23 @@ def upload(extype):
         
     return df
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(uploaded_file):
     extype = uploaded_file.name
     return extype
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_minmax(df):
     MIN = int(df['Year'].min())
     MAX = int(df['Year'].max())
     GAP = MAX - MIN
     return MIN, MAX, GAP
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -139,7 +138,6 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
 def conv_json(extype):
@@ -164,7 +162,7 @@ def conv_pub(extype):
         keywords = sf.readxml(bytedata)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:
@@ -179,7 +177,7 @@ def readxls(file):
     return papers
 
 # Helper Functions
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_column_name(df, possible_names):
     """Find and return existing column names from a list of possible names."""
     for name in possible_names:
@@ -187,12 +185,12 @@ def get_column_name(df, possible_names):
             return name
     raise ValueError(f"None of the possible names {possible_names} found in DataFrame columns.")
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def preprocess_text(text):
     """Lemmatize and remove stopwords from text."""
     return ' '.join([token.lemma_.lower() for token in nlp(text) if token.is_alpha and not token.is_stop])
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def load_data(uploaded_file):
     """Load data from the uploaded file."""
     extype = get_ext(uploaded_file)
@@ -224,7 +222,7 @@ def load_data(uploaded_file):
 
     return df, coldf, MIN, MAX, GAP
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def clean_data(df):
 
     years = list(range(YEAR[0],YEAR[1]+1))
@@ -259,7 +257,7 @@ def clean_data(df):
     
     return yearly_term_frequency, top_words
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def apply_burst_detection(top_words, data):
     all_bursts_list = []
 
@@ -305,11 +303,11 @@ def apply_burst_detection(top_words, data):
                         
     return all_bursts, all_freq_data, num_unique_labels, num_rows
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def convert_df(df):
     return df.to_csv().encode("utf-8")
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def scattervis(bursts, freq_data, top_n):
     freq_data = freq_data.reset_index()
     freq_data.rename(columns={"index": "Year"}, inplace=True)
@@ -408,13 +406,11 @@ def scattervis(bursts, freq_data, top_n):
         autosize=False
     )
                     
-    fig.write_image("scatter_plot.png", width=plot_width, height=plot_height)
-    st.image("scatter_plot.png", use_column_width=False)
-        
-    pio.write_image(fig, 'result.png', width=plot_width, height=plot_height, scale=4)  
+    # Kept in memory: a file on disk would be shared by every visitor.
+    st.image(fig.to_image(format="png", width=plot_width, height=plot_height))
+    return fig.to_image(format="png", width=plot_width, height=plot_height, scale=4)
 
-@st.cache_data(ttl=3600)
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def linegraph(bursts, freq_data, top_n, running_total=""):
     num_rows = (top_n + 1) // 2   # 2 columns layout
 
@@ -507,12 +503,11 @@ def linegraph(bursts, freq_data, top_n, running_total=""):
         autosize=False
     )
                 
-    fig.write_image("line_graph.png", width=plot_width, height=plot_height)
-    
-    st.image("line_graph.png", use_column_width=False)
-    pio.write_image(fig, 'result.png', width=plot_width, height=plot_height, scale=4)
+    # Kept in memory: a file on disk would be shared by every visitor.
+    st.image(fig.to_image(format="png", width=plot_width, height=plot_height))
+    return fig.to_image(format="png", width=plot_width, height=plot_height, scale=4)
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def download_result(freq_data, bursts):
     csv1 = convert_df(freq_data)
     csv2 = convert_df(bursts)
@@ -565,19 +560,18 @@ if uploaded_file is not None:
                     st.info(f'We only detect a burst on {num_unique_labels} word(s), which is {top_n - num_unique_labels} fewer than the top word(s)', icon="ℹ️")
 
                 if viz_selected == "Line graph": 
-                    linegraph(bursts, freq_data, top_n)
+                    image = linegraph(bursts, freq_data, top_n)
                     
                 elif viz_selected =="Heatmap":
-                    scattervis(bursts, freq_data, top_n)
+                    image = scattervis(bursts, freq_data, top_n)
                 
                 csv1, csv2 = download_result(freq_data, bursts)
                 e1, e2, e3 = st.columns(3)
-                with open('result.png', "rb") as file:
-                    btn = e1.download_button(
-                        label="📊 Download high resolution image",
-                        data=file,
-                        file_name="burst.png",
-                        mime="image/png")
+                e1.download_button(
+                    label="📊 Download high resolution image",
+                    data=image,
+                    file_name="burst.png",
+                    mime="image/png")
                     
                 e2.download_button(
                     "👉 Click to download list of top words",
