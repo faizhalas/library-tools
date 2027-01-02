@@ -39,6 +39,7 @@ import pipeline
 from html2image import Html2Image
 from umap import UMAP
 import os
+import tempfile
 import time
 import json
 from tools import sourceformat as sf
@@ -122,7 +123,7 @@ first_list_value = l[0]
 l[0] = first_list_value + 1
 uID = str(l[0])
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(uploaded_file):
     extype = uID+uploaded_file.name
     return extype
@@ -143,7 +144,7 @@ def reset_all():
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
         
 #===upload file===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(file):
     papers = pd.read_csv(uploaded_file)
     if "About the data" in papers.columns[0]:
@@ -160,12 +161,11 @@ def upload(file):
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -181,10 +181,9 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_json(extype):
     col_dict={'title': 'title',
     'rights_date_used': 'Year',
@@ -198,7 +197,7 @@ def conv_json(extype):
     keywords.rename(columns=col_dict,inplace=True)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_pub(extype):
     if (get_ext(extype)).endswith('.tar.gz'):
         bytedata = extype.read()
@@ -208,7 +207,7 @@ def conv_pub(extype):
         keywords = sf.readxml(bytedata)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:
@@ -303,7 +302,7 @@ if uploaded_file is not None:
                 st.write('Please choose your preferred method')
         
         #===clean csv===
-        @st.cache_data(ttl=3600, show_spinner=False)
+        @st.cache_data(ttl=3600, scope="session", show_spinner=False)
         def clean_csv(extype):
             paper = papers.dropna(subset=[ColCho])
                      
@@ -324,7 +323,7 @@ if uploaded_file is not None:
             #===lemmatize===
             lemmatizer = WordNetLemmatizer()
             
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def lemmatize_words(text):
                 words = text.split()
                 words = [lemmatizer.lemmatize(word) for word in words]
@@ -334,7 +333,7 @@ if uploaded_file is not None:
             words_rmv = [word.strip() for word in words_to_remove.split(";")]
             remove_dict = {word: None for word in words_rmv}
             
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def remove_words(text):
                  words = text.split()
                  cleaned_words = [word for word in words if word not in remove_dict]
@@ -361,7 +360,7 @@ if uploaded_file is not None:
     
             with tab1:
             #===visualization===
-                @st.cache_data(ttl=3600, show_spinner=False)
+                @st.cache_data(ttl=3600, scope="session", show_spinner=False)
                 def pylda(extype):
                     topic_abs_LDA = [t.split(' ') for t in topic_abs]
 
@@ -383,7 +382,6 @@ if uploaded_file is not None:
                                 alpha='auto',
                                 gamma_threshold=opt_relevance,
                                 per_word_topics=False)
-                    pprint(lda_model.print_topics())
                     doc_lda = lda_model[corpus]
                     topics = lda_model.show_topics(num_words = 30,formatted=False)
 
@@ -401,28 +399,33 @@ if uploaded_file is not None:
                         components.html(py_lda_vis_html, width=1500, height=800)
                         st.markdown('Copyright (c) 2015, Ben Mabey. https://github.com/bmabey/pyLDAvis')
                            
-                        @st.cache_data(ttl=3600, show_spinner=False)
+                        @st.cache_data(ttl=3600, scope="session", show_spinner=False)
                         def img_lda(vis):
-                            pyLDAvis.save_html(vis, 'output.html')
-                            hti = Html2Image()
-                            hti.browser.flags = ['--default-background-color=ffffff', '--hide-scrollbars']
-                            hti.browser.use_new_headless = None
-                            css = "body {background: white;}"
-                            hti.screenshot( 
-                                other_file='output.html', css_str=css, size=(1500, 800),
-                                save_as='ldavis_img.png'
-                            )
+                            # A private folder: a fixed file name would be shared by every visitor.
+                            with tempfile.TemporaryDirectory() as folder:
+                                page = os.path.join(folder, 'output.html')
+                                pyLDAvis.save_html(vis, page)
+                                scratch = os.path.join(folder, 'scratch')
+                                os.mkdir(scratch)
+                                hti = Html2Image(output_path=folder, temp_path=scratch)
+                                hti.browser.flags = ['--default-background-color=ffffff', '--hide-scrollbars']
+                                hti.browser.use_new_headless = None
+                                css = "body {background: white;}"
+                                hti.screenshot(
+                                    other_file=page, css_str=css, size=(1500, 800),
+                                    save_as='ldavis_img.png'
+                                )
+                                with open(os.path.join(folder, 'ldavis_img.png'), "rb") as file:
+                                    return file.read()
 
-                        img_lda(vis)
+                        lda_image = img_lda(vis)
                         
                         d1, d2 = st.columns(2)
-                        with open("ldavis_img.png", "rb") as file:
-                            btn = d1.download_button(
-                                label="Download image",
-                                data=file,
-                                file_name="ldavis_img.png",
-                                mime="image/png"
-                                )
+                        d1.download_button(
+                            label="Download image",
+                            data=lda_image,
+                            file_name="ldavis_img.png",
+                            mime="image/png")
                         
                         #===download results===#
                         resultf = pd.DataFrame(topics)
@@ -455,7 +458,7 @@ if uploaded_file is not None:
         elif method == 'Biterm':            
                  
             #===optimize Biterm===
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def biterm_topic(extype):
                 tokenized_abs = [t.split(' ') for t in topic_abs]
 
@@ -495,12 +498,12 @@ if uploaded_file is not None:
                         topics_coords, phi, totaltop, perplexity, top_topics = biterm_topic(extype)            
                         col1, col2 = st.columns([4,6])
                       
-                        @st.cache_data(ttl=3600)
+                        @st.cache_data(ttl=3600, scope="session")
                         def biterm_map(extype):
                             btmvis_coords = tmp.plot_scatter_topics(topics_coords, size_col='size', label_col='label', topic=numvis)
                             return btmvis_coords
                                 
-                        @st.cache_data(ttl=3600)
+                        @st.cache_data(ttl=3600, scope="session")
                         def biterm_bar(extype):
                             terms_probs = tmp.calc_terms_probs_ratio(phi, topic=numvis, lambda_=1)
                             btmvis_probs = tmp.plot_terms(terms_probs, font_size=12)
@@ -538,7 +541,7 @@ if uploaded_file is not None:
 
          #===BERTopic===
         elif method == 'BERTopic':
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def bertopic_vis(extype):
                 umap_model = UMAP(n_neighbors=bert_n_neighbors, n_components=bert_n_components, 
                     min_dist=0.0, metric='cosine', random_state=bert_random_state)   
@@ -603,28 +606,28 @@ if uploaded_file is not None:
 
                 return topic_model, topics, probs, embeddings
             
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def Vis_Topics(extype):
                 fig1 = topic_model.visualize_topics(custom_labels = True)
                 return fig1
             
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def Vis_Documents(extype):
                 fig2 = topic_model.visualize_document_datamap(topic_abs, embeddings=embeddings, custom_labels = True)
                 return fig2
     
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def Vis_Hierarchy(extype):
                 fig3 = topic_model.visualize_hierarchy(top_n_topics=num_topic, custom_labels = True)
                 return fig3
         
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def Vis_Heatmap(extype):
                 global topic_model
                 fig4 = topic_model.visualize_heatmap(n_clusters=num_topic-1, width=1000, height=1000, custom_labels = True)
                 return fig4
     
-            @st.cache_data(ttl=3600, show_spinner=False)
+            @st.cache_data(ttl=3600, scope="session", show_spinner=False)
             def Vis_Barchart(extype):
                 fig5 = topic_model.visualize_barchart(top_n_topics=num_topic, custom_labels = True)
                 return fig5

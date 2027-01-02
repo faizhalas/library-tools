@@ -11,13 +11,13 @@ def reset_data():
      st.cache_data.clear()
 
 #===check filetype===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(extype):
     extype = uploaded_file.name
     return extype
      
 #===upload===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(extype):
     keywords = pd.read_csv(uploaded_file)
     if "dimensions" in uploaded_file.name.lower():
@@ -36,12 +36,11 @@ def upload(extype):
         
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -57,11 +56,10 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_json(extype):
     col_dict={'title': 'title',
     'rights_date_used': 'Year',
@@ -77,7 +75,7 @@ def conv_json(extype):
     keywords.rename(columns=col_dict,inplace=True)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_pub(extype):
     if (get_ext(extype)).endswith('.tar.gz'):
         bytedata = extype.read()
@@ -87,7 +85,7 @@ def conv_pub(extype):
         keywords = sf.readxml(bytedata)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:

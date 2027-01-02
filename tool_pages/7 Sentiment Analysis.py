@@ -84,7 +84,7 @@ first_list_value = l[0]
 l[0] = first_list_value + 1
 uID = str(l[0])
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(uploaded_file):
     extype = uID+uploaded_file.name
     return extype
@@ -97,7 +97,7 @@ def reset_all():
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
         
 #===upload file===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(file):
     papers = pd.read_csv(uploaded_file)
     
@@ -113,12 +113,11 @@ def upload(file):
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -134,10 +133,9 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_json(extype):
     col_dict={'title': 'title',
     'rights_date_used': 'Year',
@@ -151,7 +149,7 @@ def conv_json(extype):
     keywords.rename(columns=col_dict,inplace=True)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_pub(extype):
     if (get_ext(extype)).endswith('.tar.gz'):
         bytedata = extype.read()
@@ -161,7 +159,7 @@ def conv_pub(extype):
         keywords = sf.readxml(bytedata)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:
@@ -209,7 +207,7 @@ if uploaded_file is not None:
         rem_punc = c2.toggle('Remove punctuation', value=True, on_change=reset_all)
 
         #===clean csv===
-        @st.cache_data(ttl=3600, show_spinner=False)
+        @st.cache_data(ttl=3600, scope="session", show_spinner=False)
         def clean_csv(extype):
             paper = papers.dropna(subset=[ColCho])
                      
@@ -227,7 +225,7 @@ if uploaded_file is not None:
               
             words_rmv = [word.strip() for word in words_to_remove.split(";")]
 
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def remove_words(text):
                 if not isinstance(text, str):
                     return text  # skip NaN or non-string
@@ -307,11 +305,11 @@ if uploaded_file is not None:
 
                 return phrase, phrasepolar, phrasesubject
 
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def mergelist(data):
                 return ' '.join(data)
 
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def assignscore(data):
                 if data>0:
                     return "Positive"

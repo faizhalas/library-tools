@@ -75,13 +75,13 @@ ui.step(1, "Upload your file", "CSV, TXT, JSON, TAR.GZ, XML, XLS or XLSX · up t
 def reset_all():
     st.cache_data.clear()
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(extype):
     extype = uploaded_file.name
     return extype
 
 #===upload file===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(extype):
     papers = pd.read_csv(uploaded_file)
     #lens.org
@@ -100,12 +100,11 @@ def upload(extype):
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -121,10 +120,9 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_json(extype):
     col_dict={'title': 'title',
     'rights_date_used': 'Year',
@@ -138,7 +136,7 @@ def conv_json(extype):
     keywords.rename(columns=col_dict,inplace=True)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_pub(extype):
     if (get_ext(extype)).endswith('.tar.gz'):
         bytedata = extype.read()
@@ -148,7 +146,7 @@ def conv_pub(extype):
         keywords = sf.readxml(bytedata)
     return keywords
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:
@@ -162,7 +160,7 @@ def readxls(file):
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_data(extype): 
     df_col = sorted(papers.select_dtypes(include=['object']).columns.tolist())
     list_title = [col for col in df_col if col.lower() == "title"]
@@ -183,7 +181,7 @@ def get_data(extype):
     
     return df_col, selected_cols
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def check_comparison(extype):
     comparison = ['Word-to-word', 'Manual label']
     
@@ -196,7 +194,7 @@ def check_comparison(extype):
     return comparison
 
 #===clean csv===
-@st.cache_data(ttl=3600, show_spinner=False)
+@st.cache_data(ttl=3600, scope="session", show_spinner=False)
 def clean_csv(extype):
     paper = papers.dropna(subset=[ColCho])
                  
@@ -215,7 +213,7 @@ def clean_csv(extype):
     #===lemmatize===
     lemmatizer = WordNetLemmatizer()
     
-    @st.cache_data(ttl=3600)
+    @st.cache_data(ttl=3600, scope="session")
     def lemmatize_words(text):
         words = text.split()
         words = [lemmatizer.lemmatize(word) for word in words]
@@ -226,7 +224,7 @@ def clean_csv(extype):
     words_rmv = [word.strip() for word in words_to_remove.split(";")]
     remove_set = set(words_rmv)
     
-    @st.cache_data(ttl=3600)
+    @st.cache_data(ttl=3600, scope="session")
     def remove_words(text):
         words = text.split()  
         cleaned_words = [word for word in words if word not in remove_set]
@@ -236,7 +234,7 @@ def clean_csv(extype):
          
     return paper
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_minmax(extype):
     MIN = int(papers['Year'].min())
     MAX = int(papers['Year'].max())
@@ -244,7 +242,7 @@ def get_minmax(extype):
     MID = round((MIN + MAX) / 2)
     return MIN, MAX, GAP, MID
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def running_shifterator(dict1, dict2):
     try:
         if method_shifts == 'Proportion Shifts':
@@ -291,7 +289,7 @@ def running_shifterator(dict1, dict2):
         st.warning('Please check your data.', icon="⚠️")
         sys.exit()
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def df2dict(df_1, df_2):
     text1 = ' '.join(df_1.dropna().astype(str))
     text2 = ' '.join(df_2.dropna().astype(str))
@@ -307,7 +305,7 @@ def df2dict(df_1, df_2):
 
     return type2freq_1, type2freq_2
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def dict_w2w(search_terms1, search_terms2):
     selected_col = [ColCho]
     dfs1 = pd.DataFrame()
@@ -326,7 +324,7 @@ def dict_w2w(search_terms1, search_terms2):
     
     return type2freq_1, type2freq_2
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def dict_sources(stitle1, stitle2):
     selected_col = [ColCho]
     dfs1 = paper[paper['Source title'].str.contains(stitle1, case=False, na=False)]
@@ -338,7 +336,7 @@ def dict_sources(stitle1, stitle2):
     
     return type2freq_1, type2freq_2
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def dict_years(first_range, second_range):
     selected_col = [ColCho]
     first_filter_df = paper[(paper['Year'] >= first_range[0]) & (paper['Year'] <= first_range[1])].copy()
@@ -507,7 +505,7 @@ if uploaded_file is not None:
                 mime="image/png"
             )
 
-            @st.cache_data(ttl=3600)
+            @st.cache_data(ttl=3600, scope="session")
             def shifts_dfs(type2freq_1, type2freq_2):
                 proportion_shift = ProportionShift(type2freq_1=type2freq_1, type2freq_2=type2freq_2)
                 

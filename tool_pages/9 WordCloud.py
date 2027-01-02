@@ -72,7 +72,7 @@ first_list_value = l[0]
 l[0] = first_list_value + 1
 uID = str(l[0])
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def get_ext(uploaded_file):
     extype = uID+uploaded_file.name
     return extype
@@ -82,16 +82,15 @@ def reset_all():
     st.cache_data.clear()
 
 #===text reading===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def read_txt(intext):
     return (intext.read()).decode()
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def conv_txt(extype):
     if("PMID" in (uploaded_file.read()).decode()):
         uploaded_file.seek(0)
         papers = sf.medline(uploaded_file)
-        print(papers)
         return papers
     col_dict = {'TI': 'Title',
             'SO': 'Source title',
@@ -112,11 +111,10 @@ def conv_txt(extype):
     if("htid" in papers.columns):
         papers = sf.htrc(papers)
     papers.rename(columns=col_dict, inplace=True)
-    print(papers)
     return papers
 
 #===csv/xlsx reading===
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def upload(file):
     papers = pd.read_csv(uploaded_file)
     if "About the data" in papers.columns[0]:
@@ -130,7 +128,7 @@ def upload(file):
     
     return papers
 
-@st.cache_data(ttl=3600)
+@st.cache_data(ttl=3600, scope="session")
 def readxls(file):
     papers = pd.read_excel(uploaded_file, sheet_name=0, engine='openpyxl')
     if "About the data" in papers.columns[0]:
